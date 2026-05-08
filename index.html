@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gmail Outreach Drafter — Red Mountain Films</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; min-height: 100vh; padding: 2rem; }
+.container { max-width: 700px; margin: 0 auto; }
+h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+.subtitle { font-size: 14px; color: #666; margin-bottom: 2rem; }
+.card { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+h2 { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+p { font-size: 14px; color: #555; line-height: 1.6; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; border: 1px solid #c5c0f0; background: #eeedfe; color: #3c3489; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 1rem; transition: background 0.15s; text-decoration: none; }
+.btn:hover { background: #cecbf6; }
+.btn-stop { background: #fcebeb; border-color: #f09595; color: #791f1f; }
+.btn-stop:hover { background: #f7c1c1; }
+.btn-green { background: #eaf3de; border-color: #97c459; color: #27500a; }
+.btn-green:hover { background: #c0dd97; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 1rem 0; }
+.stat { background: #f5f5f0; border-radius: 8px; padding: 0.75rem; text-align: center; }
+.stat-num { font-size: 24px; font-weight: 500; }
+.stat-label { font-size: 11px; color: #888; margin-top: 2px; }
+.progress-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin: 0.5rem 0; }
+.progress-fill { height: 100%; background: #7f77dd; border-radius: 4px; transition: width 0.3s; width: 0%; }
+.log { background: #f5f5f0; border-radius: 8px; padding: 1rem; font-size: 12px; font-family: 'Courier New', monospace; color: #555; max-height: 300px; overflow-y: auto; line-height: 1.8; margin-top: 1rem; }
+.log-ok { color: #27500a; }
+.log-err { color: #791f1f; }
+.log-info { color: #185fa5; }
+.hidden { display: none; }
+#current-org { font-size: 13px; color: #888; margin: 8px 0 4px; }
+.connected-badge { display: inline-block; background: #eaf3de; color: #27500a; border-radius: 6px; padding: 4px 12px; font-size: 13px; margin-top: 8px; }
+.warning { background: #faeeda; border: 1px solid #fac775; border-radius: 8px; padding: 0.75rem 1rem; font-size: 13px; color: #633806; margin-top: 0.75rem; }
+.note { font-size: 12px; color: #999; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Gmail Outreach Drafter</h1>
+  <p class="subtitle">Red Mountain Films — Midlands outreach, 240 contacts</p>
+
+  <div class="card" id="auth-card">
+    <h2>Step 1 — Connect your Gmail</h2>
+    <p>Sign in with Google to authorise draft creation. No emails will be sent — only drafts saved.</p>
+    <button class="btn" onclick="startAuth()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <p class="note">If prompted with an "unverified app" warning, click "Advanced" then "Go to app" to continue. This is expected for apps in testing mode.</p>
+  </div>
+
+  <div class="card hidden" id="ready-card">
+    <h2>Step 2 — Start drafting</h2>
+    <div class="connected-badge" id="connected-as">Connected</div>
+    <p style="margin-top:0.75rem;">Ready to research and draft emails for all contacts. Each company will be individually researched. Emails signed as <strong>Luke Andrews, Red Mountain Films</strong>.</p>
+    <div class="warning">&#9888; Keep this window open while drafting — it will take 45-60 minutes for all contacts.</div>
+    <button class="btn" onclick="startDrafting()">&#9654; Start drafting all emails</button>
+  </div>
+
+  <div class="card hidden" id="progress-card">
+    <h2>Drafting in progress...</h2>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="s-done">0</div><div class="stat-label">Drafted</div></div>
+      <div class="stat"><div class="stat-num" id="s-fail">0</div><div class="stat-label">Failed</div></div>
+      <div class="stat"><div class="stat-num" id="s-left">0</div><div class="stat-label">Remaining</div></div>
+      <div class="stat"><div class="stat-num" id="s-pct">0%</div><div class="stat-label">Complete</div></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <div id="current-org">Starting...</div>
+    <button class="btn btn-stop" onclick="stopDrafting()">&#9632; Stop</button>
+    <div class="log" id="log"></div>
+  </div>
+
+  <div class="card hidden" id="done-card">
+    <h2>All done!</h2>
+    <p id="done-msg"></p>
+    <a class="btn btn-green" href="https://mail.google.com/mail/#drafts" target="_blank">Open Gmail Drafts &rarr;</a>
+  </div>
+</div>
+
+<script>
+const CLIENT_ID = '47098829529-eq33ea0lfkk3e7u1hfp058rlolbmtsm7.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/gmail.compose';
+const SENDER = 'Luke Andrews';
+
+const contacts = [
+  {org:'2 Sisters Food Group',sector:'Corporate / General',email:'paulaggett@2sfg.com',name:''},
+  {org:'A.F. Blakemore',sector:'Corporate / General',email:'mriley@afblakemore.com',name:'Maia Riley'},
+  {org:'Anchor Hanover Midlands',sector:'Corporate / General',email:'greg.hall@anchorhanover.org.uk',name:'Greg Hall'},
+  {org:'Arup Midlands',sector:'Corporate / General',email:'charlotte.middleton@arup.com',name:'Charlotte Middleton'},
+  {org:'Branston',sector:'Corporate / General',email:'linlucka@yahoo.co.uk',name:'Lucia Washbrook'},
+  {org:'Compass Group Midlands',sector:'Corporate / General',email:'james.cook@compass-group.co.uk',name:'James Cook'},
+  {org:'DLA Piper Birmingham',sector:'Corporate / General',email:'jenny.williams@us.dlapiper.com',name:'Jenny Williams'},
+  {org:'DPD UK',sector:'Corporate / General',email:'marketing.dept@dpd.co.uk',name:''},
+  {org:'EMR',sector:'Corporate / General',email:'contact@eastmidlandsrailway.co.uk',name:''},
+  {org:'Entain',sector:'Corporate / General',email:'entainsocials@entaingroup.com',name:''},
+  {org:'Experian',sector:'Corporate / General',email:'vicki.cook@experian.com',name:'Vicki Cook'},
+  {org:'Frasers Group',sector:'Corporate / General',email:'FGPR@frasers.group',name:''},
+  {org:'Gowling WLG',sector:'Corporate / General',email:'media@gowlingwlg.com',name:''},
+  {org:'Greencore Midlands',sector:'Corporate / General',email:'joshua.morablanco@greencore.com',name:'Joshua Mora Blanco'},
+  {org:'Greene King',sector:'Corporate / General',email:'natasharow@greeneking.co.uk',name:'Natasha Row'},
+  {org:'Harworth Group',sector:'Corporate / General',email:'jmcshane@harworthgroup.com',name:'Joanna McShane'},
+  {org:'Hays Midlands',sector:'Corporate / General',email:'owain.wood@hays.com',name:'Owain Wood'},
+  {org:'IMI plc',sector:'Corporate / General',email:'erica.lockhart@imiplc.com',name:'Erica Lockhart'},
+  {org:'ISG Midlands',sector:'Corporate / General',email:'nicola.perry@isgltd.com',name:'Nicola Perry'},
+  {org:'ISS UK Midlands',sector:'Corporate / General',email:'hannah.hughes@uk.issworld.com',name:'Hannah Hughes'},
+  {org:'Irwin Mitchell',sector:'Corporate / General',email:'ffion.young@irwinmitchell.com',name:'Ffion Young'},
+  {org:"Marston's",sector:'Corporate / General',email:'francesca.murray@marstonscareers.co.uk',name:'Francesca Murray'},
+  {org:'Matalan',sector:'Corporate / General',email:'e.macaskill@matalan.co.uk',name:'Eilidh Macaskill'},
+  {org:'Michael Page Midlands',sector:'Corporate / General',email:'anitayasisaath@page.com',name:'Anita Yasisaath'},
+  {org:'Midland Heart',sector:'Corporate / General',email:'james.baker@midlandheart.org.uk',name:'James Baker'},
+  {org:'Mitchells & Butlers',sector:'Corporate / General',email:'sarah.gamble@mbplc.com',name:'Sarah Gamble'},
+  {org:'Mobico Group',sector:'Corporate / General',email:'simon.greene@mobicogroup.com',name:'Simon Greene'},
+  {org:'Mott MacDonald Midlands',sector:'Corporate / General',email:'nicki.marsh@mottmac.com',name:'Nicki Marsh'},
+  {org:'National Express',sector:'Corporate / General',email:'jagruti.kundalia@nationalexpress.com',name:'Jagruti Kundalia'},
+  {org:"Northamptonshire Children's Trust",sector:'Corporate / General',email:'rachael.tootell@nctrust.co.uk',name:'Rachael Tootell'},
+  {org:'Orbit Group',sector:'Corporate / General',email:'sop1@hotmail.co.uk',name:'Sophie Parkes'},
+  {org:'Pertemps Network Group',sector:'Corporate / General',email:'tjones@ecisolutions.com',name:''},
+  {org:'Phoenix Group Midlands',sector:'Corporate / General',email:'s.reid@phoenixgroup.eu',name:'Simon Reid'},
+  {org:'Places for People Midlands',sector:'Corporate / General',email:'paul.adcock@placesforpeople.co.uk',name:'Paul Adcock'},
+  {org:'SEGRO Midlands',sector:'Corporate / General',email:'gary.gaskarth@segro.com',name:'Gary Gaskarth'},
+  {org:'SF Recruitment',sector:'Corporate / General',email:'lwilcox@sfrecruitment.com',name:'Larissa Wilcox'},
+  {org:'SThree Midlands',sector:'Corporate / General',email:'k.luff@sthree.com',name:'Kayleigh Luff'},
+  {org:'Samworth Brothers',sector:'Corporate / General',email:'jo.cann@samworthbrothers.co.uk',name:'Jo Cann'},
+  {org:'Seddon Midlands',sector:'Corporate / General',email:'emma.hodkinson@seddon.co.uk',name:'Emma Hodkinson'},
+  {org:'Shoosmiths',sector:'Corporate / General',email:'lambertl@shoosmiths.co.uk',name:'Lou Lambert'},
+  {org:'St Modwen',sector:'Corporate / General',email:'lambler@stmodwen.co.uk',name:'Liv Ambler'},
+  {org:'TP ICAP Midlands',sector:'Corporate / General',email:'richard.newman@tpicap.com',name:'Richard Newman'},
+  {org:'The NEC Group',sector:'Corporate / General',email:'rebecca.fox@necgroup.co.uk',name:'Rebecca Fox'},
+  {org:'Tilbury Douglas Midlands',sector:'Corporate / General',email:'emma.millward@tilburydouglas.co.uk',name:'Emma Millward'},
+  {org:'Travis Perkins Midlands',sector:'Corporate / General',email:'phil.myers@travisperkins.co.uk',name:'Phil Myers'},
+  {org:'Unipart Group',sector:'Corporate / General',email:'cara.low@unipart.com',name:'Cara Low'},
+  {org:'Vision Express',sector:'Corporate / General',email:'claire.mawson@visionexpress.com',name:'Claire Mawson'},
+  {org:'WCG',sector:'Corporate / General',email:'freading@wcg.ac.uk',name:'Fliss Reading'},
+  {org:'Wincanton',sector:'Corporate / General',email:'lee.carnighan@wincanton.co.uk',name:'Lee Carnighan'},
+  {org:'Auto Trader Group',sector:'Corporate / General',email:'sarah.munnery@autotrader.co.uk',name:'Sarah Munnery'},
+  {org:'West Midlands Growth Company',sector:'Corporate / General',email:'rabia.raza@wmgrowth.com',name:'Rabia Raza'},
+  {org:'IMServ',sector:'Corporate / General',email:'joannesmalley@your3sixtypartner.com',name:'Joanne Smalley'},
+  {org:'Aston University',sector:'Education',email:'d.pilkington1@aston.ac.uk',name:'Daniel Pilkington'},
+  {org:'Birmingham City University',sector:'Education',email:'keith.gabriel@bcu.ac.uk',name:'Keith Gabriel'},
+  {org:'Bishop Grosseteste University',sector:'Education',email:'faye.byrne@bishopg.ac.uk',name:'Faye Byrne'},
+  {org:'Coventry College',sector:'Education',email:'mwhistler@coventrycollege.ac.uk',name:'Monica Whistler'},
+  {org:'Coventry University',sector:'Education',email:'ad5369@coventry.ac.uk',name:"Emma O'Sullivan"},
+  {org:'De Montfort University',sector:'Education',email:'natashabell@dmu.ac.uk',name:'Natasha Bell'},
+  {org:'Derby College Group',sector:'Education',email:'david.mee@derby-college.ac.uk',name:'David Mee'},
+  {org:'Harper Adams University',sector:'Education',email:'jgreen@harper-adams.ac.uk',name:'Jacklyn Green'},
+  {org:'Keele University',sector:'Education',email:'r.reader@keele.ac.uk',name:'Russell Reader'},
+  {org:'Leicester College',sector:'Education',email:'wyusuf@leicestercollege.ac.uk',name:'Wajeeda Yusuf'},
+  {org:'Loughborough University',sector:'Education',email:'helen_pennack@hotmail.com',name:'Helen Pennack'},
+  {org:'Newman University',sector:'Education',email:'h.patel@newman.ac.uk',name:'Hasan Patel'},
+  {org:'North Warwickshire and South Leicestershire College',sector:'Education',email:'rebecca.stratton@nwslc.ac.uk',name:'Rebecca Stratton'},
+  {org:'Northampton College',sector:'Education',email:'victoria.murphy@northamptoncollege.ac.uk',name:'Victoria Murphy'},
+  {org:'Nottingham College',sector:'Education',email:'claire.reynolds@nottinghamcollege.ac.uk',name:'Claire Reynolds'},
+  {org:'Nottingham Trent University',sector:'Education',email:'dani.hulse@ntu.ac.uk',name:'Dani Hulse'},
+  {org:'Solihull College & University Centre',sector:'Education',email:'sean.howitt@solihull.ac.uk',name:'Sean Howitt'},
+  {org:'Staffordshire University',sector:'Education',email:'danielle.cleary@staffs.ac.uk',name:'Danielle Cleary'},
+  {org:'University College Birmingham',sector:'Education',email:'kreid@ucb.ac.uk',name:'Katie Reid'},
+  {org:'University of Birmingham',sector:'Education',email:'danielrobbins@guild.bham.ac.uk',name:'Daniel Robbins'},
+  {org:'University of Derby',sector:'Education',email:'r.marshalsay@derby.ac.uk',name:'Rosie Marshalsay'},
+  {org:'University of Leicester',sector:'Education',email:'danielle.elisabeth.fitz83@gmail.com',name:'Danielle Fitz'},
+  {org:'University of Lincoln',sector:'Education',email:'paatkins@lincoln.ac.uk',name:'Paula Atkins'},
+  {org:'University of Northampton',sector:'Education',email:'susan.parris@northampton.ac.uk',name:'Susan Parris'},
+  {org:'University of Nottingham',sector:'Education',email:'jodie.leresche@nottingham.ac.uk',name:'Jodie Leresche'},
+  {org:'University of Warwick',sector:'Education',email:'claire.mcdonald@warwick.ac.uk',name:'Claire McDonald'},
+  {org:'University of Wolverhampton',sector:'Education',email:'z.panesar@wlv.ac.uk',name:'Zurina Panesar'},
+  {org:'University of Worcester',sector:'Education',email:'andrew.jones@worc.ac.uk',name:'Andrew Jones'},
+  {org:'Coventry Building Society',sector:'Financial Services',email:'michelle_p@coventrycareers.co.uk',name:'Michelle'},
+  {org:'Howden Insurance Brokers Midlands',sector:'Financial Services',email:'alice.weaver@howdengroup.com',name:'Alice Weaver'},
+  {org:'Paragon Banking Group',sector:'Financial Services',email:'nicola.foster@paragonbank.co.uk',name:'Nicola Foster'},
+  {org:'Secure Trust Bank',sector:'Financial Services',email:'dawnwalker@securetrustbank.co.uk',name:'Dawn Walker'},
+  {org:'Tandem Bank',sector:'Financial Services',email:'sinead.taylor@tandem.co.uk',name:'Sinead Taylor'},
+  {org:'West Bromwich Building Society',sector:'Financial Services',email:'georgia.desterre@westbrom.co.uk',name:'Georgia Desterre'},
+  {org:'Aldermore Bank',sector:'Financial Services',email:'joseph.mcmullen@motonovofinance.com',name:'Joseph McMullen'},
+  {org:'Equiniti Group',sector:'Financial Services',email:'rob.walker@equiniti.com',name:'Rob Walker'},
+  {org:'Birmingham Community Healthcare NHS Foundation Trust',sector:'Healthcare',email:'david.disleyjones@nhs.net',name:'David'},
+  {org:'Birmingham and Solihull Mental Health NHS Foundation Trust',sector:'Healthcare',email:'hamilton-tim@hotmail.com',name:'Tim'},
+  {org:'Chesterfield Royal Hospital NHS Foundation Trust',sector:'Healthcare',email:'sarah.turner-saint@chesterfieldroyal.nhs.uk',name:'Sarah'},
+  {org:'Coventry and Warwickshire Partnership NHS Trust',sector:'Healthcare',email:'siobhan.bennett@covwarkpt.nhs.uk',name:'Siobhan'},
+  {org:'Derbyshire Community Health Services NHS Foundation Trust',sector:'Healthcare',email:'joanne.stevens@dchs.nhs.uk',name:'Joanne'},
+  {org:'Derbyshire Healthcare NHS Foundation Trust',sector:'Healthcare',email:'j.waterfall@nhs.net',name:'Jayne Waterfall'},
+  {org:'George Eliot Hospital NHS Trust',sector:'Healthcare',email:'jamesturner@nhs.net',name:'James'},
+  {org:'Herefordshire and Worcestershire Health and Care NHS Trust',sector:'Healthcare',email:'fiona.mcipr@internationalsos.com',name:'Fiona'},
+  {org:'Kettering General Hospital NHS Foundation Trust',sector:'Healthcare',email:'g.cleaver@nhs.net',name:'Gemma Cleaver'},
+  {org:'Leicestershire Partnership NHS Trust',sector:'Healthcare',email:'ed.melia@leicspart.nhs.uk',name:'Ed Melia'},
+  {org:'Lincolnshire Partnership NHS Foundation Trust',sector:'Healthcare',email:'joanna.walker@nhs.net',name:'Joanna Walker'},
+  {org:'Northampton General Hospital NHS Trust',sector:'Healthcare',email:'aliciaods@yahoo.co.uk',name:'Alicia'},
+  {org:'Northamptonshire Healthcare NHS Foundation Trust',sector:'Healthcare',email:'andi.foster@nht.nhs.uk',name:'Andi Foster'},
+  {org:'Nottinghamshire Healthcare NHS Foundation Trust',sector:'Healthcare',email:'jennynewman@nottinghamshirehealthcare.nhs.uk',name:'Jenny Newman'},
+  {org:'Sherwood Forest Hospitals NHS Foundation Trust',sector:'Healthcare',email:'r.brown@nhs.net',name:'Richard Brown'},
+  {org:'Shropshire Community Health NHS Trust',sector:'Healthcare',email:'olivia.siegl@nhs.net',name:'Olivia Siegl'},
+  {org:'The Dudley Group NHS Foundation Trust',sector:'Healthcare',email:'jackie.dietrich@dgh.nhs.uk',name:'Jackie Dietrich'},
+  {org:'United Lincolnshire Hospitals NHS Trust',sector:'Healthcare',email:'anna.richards@ulh.nhs.uk',name:'Anna Richards'},
+  {org:'University Hospitals Birmingham NHS Foundation Trust',sector:'Healthcare',email:'anth.may@uhb.nhs.uk',name:'Anthony'},
+  {org:'University Hospitals of Leicester NHS Trust',sector:'Healthcare',email:'tom1phelan@hotmail.com',name:'Tom Phelan'},
+  {org:'Walsall Healthcare NHS Trust',sector:'Healthcare',email:'shania.ahmed@nhs.net',name:'Shania Ahmed'},
+  {org:'Worcestershire Acute Hospitals NHS Trust',sector:'Healthcare',email:'rebecca.bourne@nhs.net',name:'Rebecca Bourne'},
+  {org:'BUPA UK',sector:'Healthcare',email:'louise.prangell@bupa.com',name:'Louise Prangell'},
+  {org:'Ramsay Health Care UK',sector:'Healthcare',email:'natasha.chittenden@ramsayhealth.co.uk',name:'Natasha Chittenden'},
+  {org:'Bloor Homes',sector:'Housing / Community',email:'nav.randhawa@bloorhomes.com',name:'Navreet Randhawa'},
+  {org:'Platform Housing Group',sector:'Housing / Community',email:'rachael.shaw@platformhg.com',name:'Rachael Shaw'},
+  {org:'Guinness Partnership',sector:'Housing / Community',email:'amy.lightfoot@guinnesspartnership.com',name:'Amy Lightfoot'},
+  {org:'Aggregate Industries Midlands',sector:'Industrial / Manufacturing',email:'mike.howard@aggregate.com',name:'Mike Howard'},
+  {org:'Aston Martin Lagonda',sector:'Industrial / Manufacturing',email:'billy.hyslop@astonmartin.com',name:'Billy Hyslop'},
+  {org:'Breedon Group',sector:'Industrial / Manufacturing',email:'julie.daintith@breedongroup.com',name:'Julie Daintith'},
+  {org:'Forterra',sector:'Industrial / Manufacturing',email:'joe.parker@forterra.co.uk',name:'Joe Parker'},
+  {org:'Ibstock plc',sector:'Industrial / Manufacturing',email:'claw@ibstockplc.com',name:''},
+  {org:'JCB',sector:'Industrial / Manufacturing',email:'hannah.sartori@jcb.com',name:'Hannah Sartori'},
+  {org:'Michelin Tyre plc',sector:'Industrial / Manufacturing',email:'mike.meredith@michelin.com',name:'Mike Meredith'},
+  {org:'Rolls-Royce',sector:'Industrial / Manufacturing',email:'andrew.ball@rolls-roycemotorcars.com',name:'Andrew Ball'},
+  {org:'GKN Aerospace',sector:'Industrial / Manufacturing',email:'sarah.grant@gkn.com',name:'Sarah Grant'},
+  {org:'Triton Showers',sector:'Industrial / Manufacturing',email:'sianlewis@tritonshowers.co.uk',name:'Sian Lewis'},
+  {org:'Amber Valley Borough Council',sector:'Local / National Government',email:'enquiry@ambervalley.gov.uk',name:''},
+  {org:'Ashfield District Council',sector:'Local / National Government',email:'sarah.curtiss@ashfield.gov.uk',name:'Sarah Curtiss'},
+  {org:'Bassetlaw District Council',sector:'Local / National Government',email:'carol.mentz@bassetlaw.gov.uk',name:'Carol Mentz'},
+  {org:'Birmingham City Council',sector:'Local / National Government',email:'eleri_roberts@birmingham.gov.uk',name:'Eleri Roberts'},
+  {org:'Blaby District Council',sector:'Local / National Government',email:'paul.hurford@blaby.gov.uk',name:'Paul Hurford'},
+  {org:'Bolsover District Council',sector:'Local / National Government',email:'charlotte.ellis@bolsover.gov.uk',name:'Charlotte Ellis'},
+  {org:'Bromsgrove District Council',sector:'Local / National Government',email:'hannah.corredor@bromsgrove.gov.uk',name:'Hannah Corredor'},
+  {org:'Broxtowe Borough Council',sector:'Local / National Government',email:'josh.ireland@broxtowe.gov.uk',name:'Josh Ireland'},
+  {org:'Cannock Chase District Council',sector:'Local / National Government',email:'kirsteenmiles@cannockchasedc.gov.uk',name:'Kirsteen Miles'},
+  {org:'Charnwood Borough Council',sector:'Local / National Government',email:'mike.roberts@charnwood.gov.uk',name:'Mike Roberts'},
+  {org:'Cherwell District Council',sector:'Local / National Government',email:'joe.attlee@banburycag.org.uk',name:'Joe Attlee'},
+  {org:'Chesterfield Borough Council',sector:'Local / National Government',email:'mandy.atkinson@chesterfield.gov.uk',name:'Mandy Atkinson'},
+  {org:'City of Lincoln Council',sector:'Local / National Government',email:'kirsty.cheetham@lincoln.gov.uk',name:'Kirsty Cheetham'},
+  {org:'Coventry City Council',sector:'Local / National Government',email:'abigail.reed@coventry.gov.uk',name:'Abigail Reed'},
+  {org:'Derby City Council',sector:'Local / National Government',email:'charlotte.ward-webster@derby.gov.uk',name:'Charlotte Ward-Webster'},
+  {org:'Derbyshire County Council',sector:'Local / National Government',email:'ceri.davies@derbyshire.gov.uk',name:'Ceri Davies'},
+  {org:'Derbyshire Dales District Council',sector:'Local / National Government',email:'anna.paxton@derbyshiredales.gov.uk',name:'Anna Paxton'},
+  {org:'East Midlands Combined County Authority',sector:'Local / National Government',email:'jon.ball@eastmidlands-cca.gov.uk',name:'Jon Ball'},
+  {org:'East Staffordshire Borough Council',sector:'Local / National Government',email:'nathan.gallagher@eaststaffsbc.gov.uk',name:'Nathan Gallagher'},
+  {org:'Erewash Borough Council',sector:'Local / National Government',email:'aurora.picardo@erewash.gov.uk',name:'Aurora Picardo'},
+  {org:'Harborough District Council',sector:'Local / National Government',email:'john.mason@harborough.gov.uk',name:'John Mason'},
+  {org:'Herefordshire Council',sector:'Local / National Government',email:'david.rose@herefordshire.gov.uk',name:'David Rose'},
+  {org:'High Peak Borough Council',sector:'Local / National Government',email:'lindsay.mcdermott@highpeak.gov.uk',name:'Lindsay McDermott'},
+  {org:'Hinckley and Bosworth Borough Council',sector:'Local / National Government',email:'pl@hinckley-bosworth.gov.uk',name:'Luke'},
+  {org:'Leicester City Council',sector:'Local / National Government',email:'james.hickford@leicester.gov.uk',name:'James Hickford'},
+  {org:'Leicestershire County Council',sector:'Local / National Government',email:'joanna.morrison@leics.gov.uk',name:'Joanna Morrison'},
+  {org:'Lichfield District Council',sector:'Local / National Government',email:'lauren.hunt@lichfielddc.gov.uk',name:'Lauren Hunt'},
+  {org:'Lincolnshire County Council',sector:'Local / National Government',email:'hazel.murphy@lincolnshire.gov.uk',name:'Hazel Murphy'},
+  {org:'Malvern Hills District Council',sector:'Local / National Government',email:'lorna.morris@malvernhills.gov.uk',name:'Lorna Morris'},
+  {org:'Mansfield District Council',sector:'Local / National Government',email:'helensisson@mansfield.gov.uk',name:'Helen Sisson'},
+  {org:'Melton Borough Council',sector:'Local / National Government',email:'cmurrell@melton.gov.uk',name:'Catherine Murrell'},
+  {org:'Newark and Sherwood District Council',sector:'Local / National Government',email:'amy.hewis@newark-sherwooddc.gov.uk',name:'Amy Hewis'},
+  {org:'North East Derbyshire District Council',sector:'Local / National Government',email:'nicola.smith@ne-derbyshire.gov.uk',name:'Nicola Smith'},
+  {org:'North East Lincolnshire Council',sector:'Local / National Government',email:'leasha.waddingham@nelincs.gov.uk',name:'Leasha Waddingham'},
+  {org:'North Kesteven District Council',sector:'Local / National Government',email:'hannah_williams@n-kesteven.gov.uk',name:'Hannah Williams'},
+  {org:'North Lincolnshire Council',sector:'Local / National Government',email:'adam.lovell@northlincs.gov.uk',name:'Adam Lovell'},
+  {org:'North Northamptonshire Council',sector:'Local / National Government',email:'liam.beasley@northnorthants.gov.uk',name:'Liam Beasley'},
+  {org:'North Warwickshire Borough Council',sector:'Local / National Government',email:'rachaelhall@northwarks.gov.uk',name:'Rachael Hall'},
+  {org:'Nottingham City Council',sector:'Local / National Government',email:'kara.macfadyen@nottinghamcity.gov.uk',name:'Kara MacFadyen'},
+  {org:'Nottinghamshire County Council',sector:'Local / National Government',email:'luke.barrett@nottinghamshire.gov.uk',name:'Luke Barrett'},
+  {org:'Nuneaton and Bedworth Borough Council',sector:'Local / National Government',email:'mark.farmer@nuneatonandbedworth.gov.uk',name:'Mark Farmer'},
+  {org:'Oadby and Wigston Borough Council',sector:'Local / National Government',email:'CSC@oadby-wigston.gov.uk',name:''},
+  {org:'Redditch Borough Council',sector:'Local / National Government',email:'kelly-louise.johnson@redditchbc.gov.uk',name:'Kelly-Louise Johnson'},
+  {org:'Rugby Borough Council',sector:'Local / National Government',email:'thomas.griffiths@rugby.gov.uk',name:'Thomas Griffiths'},
+  {org:'Rushcliffe Borough Council',sector:'Local / National Government',email:'epalmer@rushcliffe.gov.uk',name:'Ed Palmer'},
+  {org:'Rutland County Council',sector:'Local / National Government',email:'mwaik@rutland.gov.uk',name:'Mathew Waik'},
+  {org:'Sandwell Metropolitan Borough Council',sector:'Local / National Government',email:'sara_whitehouse@sandwell.gov.uk',name:'Sara Whitehouse'},
+  {org:'Shropshire Council',sector:'Local / National Government',email:'victoria.jones@shropshire.gov.uk',name:'Victoria Jones'},
+  {org:'Solihull Metropolitan Borough Council',sector:'Local / National Government',email:'dmwilliams@solihull.gov.uk',name:'Deborah Williams'},
+  {org:'South Holland District Council',sector:'Local / National Government',email:'kwakefield@sholland.gov.uk',name:'Kat Wakefield'},
+  {org:'South Kesteven District Council',sector:'Local / National Government',email:'chris.prime@southkesteven.gov.uk',name:'Chris Prime'},
+  {org:'South Staffordshire Council',sector:'Local / National Government',email:'b.grinsell@sstaffs.gov.uk',name:'Bethan Grinsell'},
+  {org:'Stafford Borough Council',sector:'Local / National Government',email:'wconaghan@staffordbc.gov.uk',name:'Will Conaghan'},
+  {org:'Staffordshire County Council',sector:'Local / National Government',email:'paula@staffordshire.gov.uk',name:'Paula'},
+  {org:'Staffordshire Moorlands District Council',sector:'Local / National Government',email:'jack.bailey@staffsmoorlands.gov.uk',name:'Jack Bailey'},
+  {org:'Stoke-on-Trent City Council',sector:'Local / National Government',email:'gemma.austin@stoke.gov.uk',name:'Gemma Austin'},
+  {org:'Stratford-on-Avon District Council',sector:'Local / National Government',email:'beverley.hemming@stratford.gov.uk',name:'Beverley Hemming'},
+  {org:'Telford & Wrekin Council',sector:'Local / National Government',email:'phil.parker@telford.gov.uk',name:'Phil Parker'},
+  {org:'Vale of White Horse District Council',sector:'Local / National Government',email:'gavin.walton@whitehorsedc.gov.uk',name:'Gavin Walton'},
+  {org:'Warwick District Council',sector:'Local / National Government',email:'nicki.curwood@warwickdc.gov.uk',name:'Nicki Curwood'},
+  {org:'Warwickshire County Council',sector:'Local / National Government',email:'jaynesurman@warwickshire.gov.uk',name:'Jayne Surman'},
+  {org:'West Lindsey District Council',sector:'Local / National Government',email:'julie.heath@west-lindsey.gov.uk',name:'Julie Heath'},
+  {org:'West Northamptonshire Council',sector:'Local / National Government',email:'ian.opray@westnorthants.gov.uk',name:"Ian O'Pray"},
+  {org:'West Oxfordshire District Council',sector:'Local / National Government',email:'mark.pritchard@westoxon.gov.uk',name:'Mark Pritchard'},
+  {org:'Wolverhampton Council',sector:'Local / National Government',email:'sam.harris@wolverhampton.gov.uk',name:'Sam Harris'},
+  {org:'Worcester City Council',sector:'Local / National Government',email:'rob.byrne@worcester.gov.uk',name:'Rob Byrne'},
+  {org:'Worcestershire County Council',sector:'Local / National Government',email:'jdalton@worcestershire.gov.uk',name:'J Dalton'},
+  {org:'Wychavon District Council',sector:'Local / National Government',email:'ian.dipple@wychavon.gov.uk',name:'Ian Dipple'},
+  {org:'Wyre Forest District Council',sector:'Local / National Government',email:'luke.thompson@wyreforestdc.gov.uk',name:'Luke Thompson'},
+  {org:'Carlsberg Britvic',sector:'Media / Culture / Tourism',email:'malcolm.mcdermott@carlsbergbritvic.co.uk',name:'Malcolm McDermott'},
+  {org:'Birmingham Museums Trust',sector:'Media / Culture / Tourism',email:'anthony.crutch@birminghammuseums.org.uk',name:'Anthony Crutch'},
+  {org:'Capita Midlands',sector:'Professional Services',email:'kerry.tate@capita.com',name:'Kerry Tate'},
+  {org:'Deloitte Midlands',sector:'Professional Services',email:'mhanrahan@deloitte.co.uk',name:'Michella Hanrahan'},
+  {org:'Gateley',sector:'Professional Services',email:'lee.southen@gateleyplc.com',name:'Lee Southen'},
+  {org:'Grant Thornton Midlands',sector:'Professional Services',email:'katy.mawman@grant-thornton.co.uk',name:'Katy Mawman'},
+  {org:'Mitie Midlands',sector:'Professional Services',email:'catherine.walker@mitie.co.uk',name:'Catherine Walker'},
+  {org:'RSM UK Midlands',sector:'Professional Services',email:'ed.dewar@rsmuk.com',name:'Ed Dewar'},
+  {org:'Serco Midlands',sector:'Professional Services',email:'kathryn.hope@serco.ae',name:'Kathryn Hope'},
+  {org:'Taylor Wimpey Midlands',sector:'Professional Services',email:'anna.powell@taylorwimpey.com',name:'Anna Powell'},
+  {org:'Wesleyan',sector:'Professional Services',email:'beckie.brown@wesleyan.co.uk',name:'Beckie Brown'},
+  {org:'Browne Jacobson',sector:'Professional Services',email:'henrietta.scott@brownejacobson.com',name:'Henrietta Scott'},
+  {org:'Dains Accountants',sector:'Professional Services',email:'acooper@dains.com',name:'Anna Cooper'},
+  {org:'BAM Construct UK Midlands',sector:'Property / Construction',email:'kwildin@bam.co.uk',name:'Keith Wildin'},
+  {org:'Balfour Beatty Midlands',sector:'Property / Construction',email:'melissa.cuffy@balfourbeatty.com',name:'Melissa Cuffy'},
+  {org:'Barratt Developments West Midlands',sector:'Property / Construction',email:'rose.pullan@barrattplc.co.uk',name:'Rose Pullan'},
+  {org:'Kier Midlands',sector:'Property / Construction',email:'victoriawilliams@kier.co.uk',name:'Victoria Williams'},
+  {org:"Laing O'Rourke Midlands",sector:'Property / Construction',email:'jdelieu@laingorourke.com',name:'James Delieu'},
+  {org:'Mace Midlands',sector:'Property / Construction',email:'alex.oconnor@macegroup.com',name:"Alex O'Connor"},
+  {org:'Wates Midlands',sector:'Property / Construction',email:'caroline.denholm@wates.co.uk',name:'Caroline Denholm'},
+  {org:'Willmott Dixon Midlands',sector:'Property / Construction',email:'andrew@willmottdixon.co.uk',name:'Andrew'},
+  {org:'Henry Boot',sector:'Property / Construction',email:'ianwilson@henryboot.co.uk',name:'Ian Wilson'},
+  {org:'Boots Opticians',sector:'Retail / Consumer',email:'joe.linnington@boots.com',name:'Joe Linnington'},
+  {org:'Boots UK',sector:'Retail / Consumer',email:'rebecca.vittles@boots.com',name:'Rebecca Vittles'},
+  {org:'Gymshark',sector:'Retail / Consumer',email:'press@gymshark.com',name:''},
+  {org:'Next plc',sector:'Retail / Consumer',email:'press@next.co.uk',name:''},
+  {org:'Ideagen',sector:'Technology',email:'christopher@ideagen.com',name:'Christopher Smith'},
+  {org:'Kainos Midlands',sector:'Technology',email:'tim.redding@kainos.com',name:'Tim Redding'},
+  {org:'SCC',sector:'Technology',email:'nina.woolvett@scc.com',name:'Nina Woolvett'},
+  {org:'Intercity Technology',sector:'Technology',email:'adam.teighe@intercity.technology',name:'Adam Teighe'},
+  {org:'Birmingham Airport',sector:'Transport / Infrastructure',email:'jo.roberts@birminghamairport.co.uk',name:'Jo Roberts'},
+  {org:'CrossCountry Trains',sector:'Transport / Infrastructure',email:'lara.turpin@crosscountrytrains.co.uk',name:'Lara Turpin'},
+  {org:'Nottingham City Transport',sector:'Transport / Infrastructure',email:'anthony.carver-smith@nctx.co.uk',name:'Anthony Carver-Smith'},
+  {org:'West Midlands Trains',sector:'Transport / Infrastructure',email:'charlotte.ritchie@wmtrains.co.uk',name:'Charlotte Ritchie'},
+  {org:'National Highways',sector:'Transport / Infrastructure',email:'PressOfficeMidlands@nationalhighways.co.uk',name:''},
+  {org:'Alton Towers Resort',sector:'Travel / Hospitality / Leisure',email:'Creators@merlinentertainments.biz',name:''},
+  {org:'Center Parcs',sector:'Travel / Hospitality / Leisure',email:'carrie.sutton@centerparcs.co.uk',name:'Carrie Sutton'},
+  {org:'Whitbread Midlands',sector:'Travel / Hospitality / Leisure',email:'roz.golds@whitbread.com',name:'Roz Golds'},
+  {org:'Merlin Entertainments',sector:'Travel / Hospitality / Leisure',email:'jordan.sanders@merlinentertainments.biz',name:'Jordan Sanders'},
+  {org:'Travelodge',sector:'Travel / Hospitality / Leisure',email:'renata.zurawiel@travelodge.co.uk',name:'Renata Zurawiel'},
+  {org:'National Grid',sector:'Utilities / Energy',email:'rebecca.lawlor@nationalgrid.com',name:'Rebecca Lawlor'},
+  {org:'Severn Trent',sector:'Utilities / Energy',email:'kelly.pullen@gmail.com',name:'Kelly Pullen'},
+  {org:'Stonewater',sector:'Utilities / Energy',email:'denice.currie@stonewater.org',name:'Denice Currie'},
+  {org:'E.ON UK',sector:'Utilities / Energy',email:'james.wright@eonenergy.com',name:'James Wright'},
+];
+
+const CORP = {
+  subject: 'Introduction - Film & Content Collaboration',
+  body: (g,p,s) => `${g},\n\nI hope you're well.\n\n${p}\n\nMy name is ${s}, and I'm reaching out from Red Mountain Films, an independent South Wales-based production company working across documentary and commercial content.\n\nWe partner with organisations to create high-quality, story-led films and video content - ranging from brand and campaign work to internal communications, training materials and impact storytelling. Our focus is producing content that feels authentic and engaging, while aligning closely with your objectives and audience.\n\nWe offer full production support from concept through delivery, as well as flexible collaboration depending on each project's needs.\n\nI'd be keen to introduce ourselves over a short call, and learn more about your team's work and current priorities and see if we can collaborate.\n\nAll the best,\n${s}\nRed Mountain Films`
+};
+
+const GOV = {
+  subject: 'Film & Storytelling for Community Projects',
+  body: (g,p,s) => `${g},\n\nI hope this message finds you well.\n\n${p}\n\nMy name is ${s}, and I'm reaching out from Red Mountain Films, an independent South Wales-based production company working across documentary and commercial storytelling.\n\nWe collaborate with local authorities and public sector organisations to create film content that communicates initiatives clearly and engages communities - whether that's documenting projects, supporting public engagement campaigns, or capturing the impact of funded programmes.\n\nOur work often focuses on culture, heritage, and community-led stories, and we're experienced in delivering both short-form digital content and longer-form documentary work. We can support projects end-to-end or integrate with existing teams where needed.\n\nIf you'd be open to a short chat, I'd welcome the opportunity to introduce ourselves properly and learn more about your current or upcoming projects.\n\nAll the best,\n${s}\nRed Mountain Films`
+};
+
+let accessToken = null, stopped = false, doneCount = 0, failCount = 0;
+
+function startAuth() {
+  const redirectUri = window.location.origin + window.location.pathname;
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID, redirect_uri: redirectUri,
+    response_type: 'token', scope: SCOPES, prompt: 'consent'
+  });
+  window.location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params.toString();
+}
+
+function checkAuth() {
+  const p = new URLSearchParams(window.location.hash.substring(1));
+  const token = p.get('access_token');
+  if (!token) return;
+  accessToken = token;
+  window.history.replaceState({}, document.title, window.location.pathname);
+  fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + token } })
+    .then(r => r.json()).then(info => {
+      document.getElementById('connected-as').textContent = 'Connected as: ' + (info.email || 'your account');
+      document.getElementById('auth-card').classList.add('hidden');
+      document.getElementById('ready-card').classList.remove('hidden');
+      document.getElementById('s-left').textContent = contacts.length;
+    }).catch(() => {
+      document.getElementById('connected-as').textContent = 'Connected';
+      document.getElementById('auth-card').classList.add('hidden');
+      document.getElementById('ready-card').classList.remove('hidden');
+      document.getElementById('s-left').textContent = contacts.length;
+    });
+}
+
+function addLog(msg, cls) {
+  const el = document.getElementById('log');
+  const d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = msg;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+async function research(org, sector) {
+  const prompt = `You are helping write personalised cold outreach emails for Red Mountain Films, a South Wales documentary and commercial video production company. Research the following organisation and write 1-2 short personalised sentences (max 40 words total) to open a cold outreach email. Focus on something specific and recent about the COMPANY - a recent project, initiative, milestone, campaign, news story, or strategic priority. Keep it natural and genuine. Do not mention Red Mountain Films. Do not use generic openers like "I came across your organisation". Be specific.\n\nOrganisation: ${org}\nSector: ${sector}\n\nRespond with ONLY the 1-2 sentences. No preamble.`;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, tools: [{ type: 'web_search_20250305', name: 'web_search' }], messages: [{ role: 'user', content: prompt }] })
+  });
+  const data = await res.json();
+  const tb = data.content && data.content.find(b => b.type === 'text');
+  return tb ? tb.text.trim() : "I've been following your recent work with great interest.";
+}
+
+async function saveDraft(c, subject, body) {
+  const email = ['To: ' + c.email, 'Subject: ' + subject, 'Content-Type: text/plain; charset=utf-8', 'MIME-Version: 1.0', '', body].join('\r\n');
+  const raw = btoa(unescape(encodeURIComponent(email))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/drafts', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: { raw } })
+  });
+  if (!res.ok) { const e = await res.json(); throw new Error(e.error?.message || 'Error ' + res.status); }
+}
+
+async function startDrafting() {
+  document.getElementById('ready-card').classList.add('hidden');
+  document.getElementById('progress-card').classList.remove('hidden');
+  stopped = false; doneCount = 0; failCount = 0;
+  document.getElementById('s-left').textContent = contacts.length;
+
+  for (let i = 0; i < contacts.length; i++) {
+    if (stopped) break;
+    const c = contacts[i];
+    document.getElementById('current-org').textContent = 'Processing ' + (i+1) + ' of ' + contacts.length + ': ' + c.org;
+    addLog('Researching ' + c.org + '...', 'log-info');
+    try {
+      const personalisation = await research(c.org, c.sector);
+      const tmpl = c.sector === 'Local / National Government' ? GOV : CORP;
+      const first = c.name ? c.name.trim().split(' ')[0] : '';
+      const greeting = first ? 'Hello ' + first : 'Hello';
+      await saveDraft(c, tmpl.subject, tmpl.body(greeting, personalisation, SENDER));
+      doneCount++;
+      addLog('Draft saved: ' + c.org, 'log-ok');
+    } catch(e) {
+      failCount++;
+      addLog('Failed: ' + c.org + ' - ' + e.message, 'log-err');
+    }
+    const pct = Math.round(((i+1)/contacts.length)*100);
+    document.getElementById('s-done').textContent = doneCount;
+    document.getElementById('s-fail').textContent = failCount;
+    document.getElementById('s-left').textContent = contacts.length - i - 1;
+    document.getElementById('s-pct').textContent = pct + '%';
+    document.getElementById('prog').style.width = pct + '%';
+  }
+
+  document.getElementById('progress-card').classList.add('hidden');
+  document.getElementById('done-card').classList.remove('hidden');
+  document.getElementById('done-msg').textContent = doneCount + ' drafts saved to your Gmail' + (failCount > 0 ? ', ' + failCount + ' failed' : '') + '. Head to your Drafts folder to review before sending.';
+}
+
+function stopDrafting() { stopped = true; addLog('Stopped by user.', 'log-err'); }
+
+checkAuth();
+</script>
+</body>
+</html>
