@@ -53,7 +53,7 @@ p { font-size: 14px; color: #555; line-height: 1.6; }
       </svg>
       Sign in with Google
     </button>
-    <p class="note">If prompted with an "unverified app" warning, click "Advanced" then "Go to app" to continue. This is expected for apps in testing mode.</p>
+    <p class="note">If you see an "unverified app" warning, click "Advanced" then "Go to app" to continue. This is expected for apps in testing mode.</p>
   </div>
 
   <div class="card hidden" id="ready-card">
@@ -86,7 +86,7 @@ p { font-size: 14px; color: #555; line-height: 1.6; }
 </div>
 
 <script>
-const CLIENT_ID = '47098829529-eq33ea0lfkk3e7u1hfp058rlolbmtsm7.apps.googleusercontent.com';
+const CLIENT_ID = '389709121029-k3m2plhvb9bp88hjqjg2gso9djv36mmv.apps.googleusercontent.com';
 const SCOPES = 'https://www.googleapis.com/auth/gmail.compose';
 const SENDER = 'Luke Andrews';
 
@@ -344,7 +344,7 @@ const GOV = {
 let accessToken = null, stopped = false, doneCount = 0, failCount = 0;
 
 function startAuth() {
-  const redirectUri = window.location.origin + window.location.pathname;
+  const redirectUri = 'https://lukeandrews-boop.github.io/outreach-drafter/';
   const params = new URLSearchParams({
     client_id: CLIENT_ID, redirect_uri: redirectUri,
     response_type: 'token', scope: SCOPES, prompt: 'consent'
