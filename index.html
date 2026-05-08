@@ -382,15 +382,18 @@ function addLog(msg, cls) {
 }
 
 async function research(org, sector) {
-  const prompt = `You are helping write personalised cold outreach emails for Red Mountain Films, a South Wales documentary and commercial video production company. Research the following organisation and write 1-2 short personalised sentences (max 40 words total) to open a cold outreach email. Focus on something specific and recent about the COMPANY - a recent project, initiative, milestone, campaign, news story, or strategic priority. Keep it natural and genuine. Do not mention Red Mountain Films. Do not use generic openers like "I came across your organisation". Be specific.\n\nOrganisation: ${org}\nSector: ${sector}\n\nRespond with ONLY the 1-2 sentences. No preamble.`;
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, tools: [{ type: 'web_search_20250305', name: 'web_search' }], messages: [{ role: 'user', content: prompt }] })
-  });
-  const data = await res.json();
-  const tb = data.content && data.content.find(b => b.type === 'text');
-  return tb ? tb.text.trim() : "I've been following your recent work with great interest.";
+  try {
+    const res = await fetch('https://outreach-backend-jgrn.onrender.com/research', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ org, sector })
+    });
+    const data = await res.json();
+    return data.personalisation || "I've been following your recent work with great interest.";
+  } catch(e) {
+    return "I've been following your recent work with great interest.";
+  }
+}
 }
 
 async function saveDraft(c, subject, body) {
